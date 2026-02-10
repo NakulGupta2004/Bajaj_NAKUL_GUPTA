@@ -8,7 +8,21 @@ const askAI = async (question) => {
     const response = await axios.post(
       `${url}?key=${process.env.GEMINI_API_KEY}`,
       {
-        contents: [{ parts: [{ text: question }] }]
+        contents: [
+          {
+            parts: [
+              {
+                text: `
+Answer naturally and directly.
+Do not add explanations.
+Return only what is required.
+
+Question: ${question}
+`
+              }
+            ]
+          }
+        ]
       },
       { headers: { "Content-Type": "application/json" } }
     );
@@ -18,8 +32,7 @@ const askAI = async (question) => {
 
     if (!text) throw new Error("Empty AI response");
 
-    const words = text.replace(/[^\w\s]/g, "").split(/\s+/);
-    return words[words.length - 1];
+    return text.trim(); // ✅ THIS IS IT
 
   } catch (err) {
     console.error("Gemini error:", err.response?.data || err.message);
